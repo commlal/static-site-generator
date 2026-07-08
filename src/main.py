@@ -1,9 +1,10 @@
-from textnode import *
+import os
+import shutil
+from file_management import *
+
 
 def main():
-        testTN = TextNode("TestText", "bold")
-        print(testTN)
-
+        copy_content("./", "static", "public")
     
 if __name__ == "__main__":
     main()
