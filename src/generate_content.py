@@ -1,5 +1,6 @@
 from block_markdown_util import *
 import os
+from pathlib import Path
 
 def extract_title(markdown: str) -> str:
     lines = markdown.splitlines()
@@ -8,13 +9,13 @@ def extract_title(markdown: str) -> str:
         raise ValueError("Markdown does not start with valid h1 header")
     return header[2:]
 
-def generate_page(from_path: str, template_path: str, dest_path:str):
-    #print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+def generate_page(src_path: Path, template_path: Path, dest_path:Path) -> None:
+    print(f"Generating page from {src_path.name} to directory {dest_path} using {template_path.name}")
 
     with open(template_path, "r") as file:
         template = file.read()
 
-    with open(from_path, "r") as file:
+    with open(src_path, "r") as file:
         markdown = file.read()
 
     content_html = markdown_to_html_node(markdown).to_html()
@@ -22,7 +23,7 @@ def generate_page(from_path: str, template_path: str, dest_path:str):
     template = template.replace("{{ Title }}", title)
     template = template.replace("{{ Content }}", content_html)
 
-    filename = from_path.split("/")[-1].split(".")[0] + ".html"
+    filename = src_path.name.split("/")[-1].split(".")[0] + ".html"
 
     if not os.path.exists(dest_path):
         os.mkdirs(dest_path)
@@ -31,6 +32,18 @@ def generate_page(from_path: str, template_path: str, dest_path:str):
     final_html.write(template)
     final_html.close()
 
-
-
-    
+def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str) -> None:
+    scan = os.walk(dir_path_content)
+    for item in scan:
+        content = [file for file in item[2] if file.endswith(".md")]
+        if content:
+            for file in content:
+                src_path = Path(os.path.abspath(item[0]), file)
+                dest_path = Path(os.path.abspath(dest_dir_path))
+                dest_ex = Path("." + item[0][len(dir_path_content):])
+                template_path = Path(os.path.abspath(template_path))
+                dest_path = dest_path / dest_ex
+                if not dest_path.exists():
+                    os.makedirs(dest_path)
+                    print(f"Creating {dest_path}")
+                generate_page(src_path, template_path, dest_path)

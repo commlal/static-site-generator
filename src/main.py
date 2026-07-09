@@ -7,11 +7,16 @@ from http.server import HTTPServer, SimpleHTTPRequestHandler
 
 
 def main():
+        # Copy contents from static to public
         copy_content("./", "static", "public")
-        from_path = "./content/index.md"
+        src_path = "./content"
         template_path = "./template.html"
         dest_path = "./public"
-        generate_page(from_path, template_path, dest_path)
+
+        # Generate Content
+        generate_pages_recursive(src_path, template_path, dest_path)
+
+        # Spin up HTTP Server
         os.chdir(dest_path)
         print("Starting HTTP Server...")
         httpd = HTTPServer(('localhost', 8888), SimpleHTTPRequestHandler)
