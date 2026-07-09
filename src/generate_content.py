@@ -23,7 +23,6 @@ def generate_page(basepath: Path, src_path: Path, template_path: Path, dest_path
     template = template.replace("{{ Title }}", title)
     template = template.replace("{{ Content }}", content_html)
     template = template.replace("href=\"/", f"href=\"{basepath}")
-    print(f"DEBUG -- replacing href=\"/ with href=\"{basepath}")
     template = template.replace("src=\"/", f"src=\"{basepath}")
 
     filename = src_path.name.split("/")[-1].split(".")[0] + ".html"
